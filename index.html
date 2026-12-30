@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Đổi địa chỉ 3 cấp sang 2 cấp</title>
+<title>Đổi địa chỉ 3 cấp và 2 cấp</title>
 <!--
 Dữ liệu: vietnamadminunits, https://github.com/tranngocminhhieu/vietnamadminunits
 MIT License
@@ -52,9 +52,17 @@ button{font:inherit;font-weight:600;min-height:42px;padding:8px 16px;border-radi
 button.main{background:var(--plate);border-color:var(--plate);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
 #msg{margin-top:12px}
-#msg.warn,.note{color:var(--warn);background:var(--warnbg);border-radius:7px;padding:10px 12px}
+#g{margin-top:14px}
+#msg.warn,#g.warn{color:var(--warn);background:var(--warnbg);border-radius:7px;padding:10px 12px}
 .opts{display:grid;gap:8px;margin-top:10px}
 .opts button{text-align:left;font-weight:400}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:20px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{position:relative;font-weight:600;cursor:pointer}
+.seg span{display:block;text-align:center;padding:10px 8px;border-radius:7px}
+.seg input:checked+span{background:var(--plate);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 fieldset{border:0;padding:0;margin:20px 0 0;min-width:0}
 fieldset label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:7px;font-weight:400;background:var(--card);cursor:pointer}
 .plate{background:var(--plate);color:#fff;border-radius:10px;margin-top:20px;padding:22px;box-shadow:inset 0 0 0 4px var(--plate),inset 0 0 0 6px #fff}
@@ -62,23 +70,28 @@ fieldset label{display:flex;gap:10px;align-items:center;padding:10px 12px;border
 #out{font-size:clamp(1.2rem,4vw,1.5rem);font-weight:700;line-height:1.35;margin:4px 0 14px;overflow-wrap:anywhere;user-select:all}
 .plate button{background:#fff;color:#123f86;border-color:#fff}
 .plate :focus-visible{outline-color:#fff}
-.plate .note{margin-bottom:14px}
 footer{margin-top:24px;font-size:.88rem}
 footer p+p{margin-top:6px}
 footer a{color:var(--blue)}
-@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding-top:22px}}
+@media(max-width:600px){.grid,.grid.two{grid-template-columns:1fr}main{padding-top:22px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Đổi địa chỉ 3 cấp sang 2 cấp</h1>
-<p class="lead">Từ tỉnh, huyện, xã cũ (trước 01/07/2025) sang tỉnh, phường/xã hiện hành.</p>
+<h1>Đổi địa chỉ 3 cấp và 2 cấp</h1>
+<p class="lead">Đổi qua lại giữa địa chỉ cũ (tỉnh, huyện, xã, trước 01/07/2025) và địa chỉ mới (tỉnh, phường/xã).</p>
+
+<div class="seg" role="radiogroup" aria-label="Chiều đổi">
+  <label><input type="radio" name="dir" value="new" checked><span>3 cấp → 2 cấp</span></label>
+  <label><input type="radio" name="dir" value="old"><span>2 cấp → 3 cấp</span></label>
+</div>
 
 <section class="card">
-  <label class="f" for="full">Dán địa chỉ cũ</label>
+  <label class="f" for="full" id="fullL">Dán địa chỉ cũ</label>
   <textarea id="full" spellcheck="false" placeholder="12 Phan Kế Bính, P. Cống Vị, Q. Ba Đình, Hà Nội"></textarea>
   <div class="row" style="margin-top:10px">
-    <label class="sw"><input type="checkbox" id="auto" checked> Tự động fill khi nhập</label>
+    <div class="row"><label class="sw"><input type="checkbox" id="auto" checked> Tự động fill khi nhập</label>
+    <label class="sw" id="useGL" hidden><input type="checkbox" id="useG" checked> Dùng Google Maps</label></div>
     <div class="row"><button id="clear" type="button">Xóa hết</button><button id="go" class="main" type="button" hidden>Điền các ô</button></div>
   </div>
   <div id="msg" role="status" hidden></div>
@@ -89,25 +102,27 @@ footer a{color:var(--blue)}
   <label class="f" for="street">Số nhà, tên đường, thôn/tổ</label>
   <input id="street" type="text" autocomplete="off">
   <div class="grid">
-    <div><label class="f" for="p">Tỉnh/thành cũ</label><select id="p"></select></div>
-    <div><label class="f" for="d">Quận/huyện cũ</label><select id="d"></select></div>
-    <div><label class="f" for="w">Phường/xã cũ</label><select id="w"></select></div>
+    <div><label class="f" for="p" id="pL">Tỉnh/thành cũ</label><select id="p"></select></div>
+    <div id="dBox"><label class="f" for="d">Quận/huyện cũ</label><select id="d"></select></div>
+    <div><label class="f" for="w" id="wL">Phường/xã cũ</label><select id="w"></select></div>
   </div>
   <fieldset id="split" hidden>
     <legend id="splitT"></legend>
     <p class="hint" id="splitH"></p>
     <div id="splitopts" class="opts"></div>
   </fieldset>
+  <p id="g" role="status" hidden></p>
 </section>
 
 <section class="plate" id="res" hidden>
-  <div class="t">Địa chỉ mới</div>
+  <div class="t" id="resL">Địa chỉ mới</div>
   <div id="out" aria-live="polite"></div>
   <button id="copy" type="button">Sao chép</button>
 </section>
 
 <footer>
-<p>Địa chỉ được xử lý ngay trên máy bạn, không gửi đi đâu.</p>
+<p id="privOff">Địa chỉ được xử lý ngay trên máy bạn, không gửi đi đâu.</p>
+<p id="privOn" hidden>Việc tách và đổi địa chỉ chạy trên máy bạn. Khi có nhiều khả năng hoặc chưa nhận ra, địa chỉ được gửi tới Google Maps để định vị (<a href="https://maps.google.com/help/terms_maps/">Điều khoản</a>, <a href="https://policies.google.com/privacy">Quyền riêng tư</a>). Bỏ chọn “Dùng Google Maps” để tắt.</p>
 <p>Đã đối chiếu với 34 nghị quyết số 1654 đến 1687/NQ-UBTVQH15, và các thay đổi năm 2026: Nghị quyết 237 và 388/NQ-UBTVQH16 (22 xã lên phường), Đồng Nai, Quảng Ninh, Bắc Ninh thành thành phố. Kiểm tra lần cuối 30/12/2026.</p>
 <p>Đây là công cụ tham khảo. Dữ liệu gốc: <a href="https://github.com/tranngocminhhieu/vietnamadminunits">vietnamadminunits</a> (MIT), có chỉnh sửa.</p>
 </footer>
@@ -123,13 +138,15 @@ const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').re
 const accent=s=>{const n=s.toLowerCase().normalize('NFD'),t=(n.match(TONE)||[]).join('');return n.replace(TONE,'').replace(/y/g,'i').replace(/^0+(?=\d)/,'')+t};
 const APOS=/['’‘`ʼ]/g;
 function tokenize(raw){
-  const out=[];let seg=0,last=0,m;
+  const out=[];let seg=0,com=0,last=0,m;
   const re=/[\p{L}\p{M}\p{N}'’‘`ʼ]+/gu;
   while(m=re.exec(raw)){
-    if(/[,;\n|]|\s[-–]\s/.test(raw.slice(last,m.index)))seg++;
+    const gap=raw.slice(last,m.index);
+    if(/[,;\n|]|\s[-–]\s/.test(gap))seg++;
+    if(/[,;\n|]/.test(gap))com++;
     last=re.lastIndex;
     const parts=/^[pqfPQF]\d+$/.test(m[0])?[[m[0][0],0],[m[0].slice(1),1]]:[[m[0],0]];
-    for(const[t,o]of parts){const c=t.replace(APOS,'');if(c)out.push({k:fold(c),a:accent(c),s:m.index+o,seg})}
+    for(const[t,o]of parts){const c=t.replace(APOS,'');if(c)out.push({k:fold(c),a:accent(c),s:m.index+o,seg,com})}
   }
   out.forEach((t,i)=>t.first=!i||out[i-1].seg!==t.seg);
   out.marked=/[đĐ\u0300-\u036f]/.test(raw.normalize('NFD')); // gõ không dấu thì không phân biệt theo dấu
@@ -138,13 +155,13 @@ function tokenize(raw){
 const words=s=>tokenize(s.replace(/[-–,]/g,' '));
 const PRE={
   'Tỉnh':['tinh','t'],'Thành phố':['thanh pho','tp','t p'],'Quận':['quan','q'],'Huyện':['huien','h'],
-  'Thị xã':['thi xa','tx','t x'],'Phường':['phuong','p','f'],'Xã':['xa','x'],'Thị trấn':['thi tran','tt','t t']};
-const LEVEL={p:['Tỉnh','Thành phố'],d:['Quận','Huyện','Thị xã','Thành phố'],w:['Phường','Xã','Thị trấn']};
+  'Thị xã':['thi xa','tx','t x'],'Phường':['phuong','p','f'],'Xã':['xa','x'],'Thị trấn':['thi tran','tt','t t'],'Đặc khu':['dac khu','dk']};
+const LEVEL={p:['Tỉnh','Thành phố'],d:['Quận','Huyện','Thị xã','Thành phố'],w:['Phường','Xã','Thị trấn'],np:['Tỉnh','Thành phố'],nw:['Phường','Xã','Đặc khu']};
 const BLOCK=new Set(['tinh','pho','tp','quan','q','huien','h','xa','tx','x','phuong','p','f','tran','tt','duong','ngo','hem','ngach','so']);
 const split=n=>{for(const t in PRE)if(n.startsWith(t+' '))return[t,n.slice(t.length+1)];return['',n]};
 
 // ---- Chỉ mục tên ----
-const IDX={p:new Map,d:new Map,w:new Map};
+const IDX={p:new Map,d:new Map,w:new Map,np:new Map,nw:new Map};
 function add(l,item,type,name,exact=true){
   const w=words(name),k=w.map(t=>t.k).join(' '),e={item,type,a:exact?w.map(t=>t.a).join(' '):null};
   if(!IDX[l].has(k))IDX[l].set(k,[]);IDX[l].get(k).push(e);
@@ -160,19 +177,23 @@ for(const p of P){
 }
 for(const[p,d,w,a]of DATA.al){const[t,n]=split(a[0].toUpperCase()+a.slice(1));add('w',P[p].ds[d].ws[w],t,n)}
 const byP=n=>P.find(p=>p.name.endsWith(n));
-for(const[n,as]of Object.entries({'Hồ Chí Minh':['hcm','tphcm','hcmc','tp hcm','sai gon','sg','ho chi minh city'],'Hà Nội':['hn','tphn','hanoi'],'Đà Nẵng':['danang','dn'],'Huế':['thua thien hue','tt hue','tth'],'Bà Rịa - Vũng Tàu':['brvt','br vt','vung tau'],'Đắk Lắk':['dac lac','daklak','dak lac'],'Đắk Nông':['dac nong','daknong']}))
-  for(const a of as)add('p',byP(n),'',a,false);
+const ALIAS={'Hồ Chí Minh':['hcm','tphcm','hcmc','tp hcm','sai gon','sg','ho chi minh city'],'Hà Nội':['hn','tphn','hanoi'],'Đà Nẵng':['danang','dn'],'Huế':['thua thien hue','tt hue','tth'],'Bà Rịa - Vũng Tàu':['brvt','br vt','vung tau'],'Đắk Lắk':['dac lac','daklak','dak lac'],'Đắk Nông':['dac nong','daknong']};
+for(const[n,as]of Object.entries(ALIAS))for(const a of as)add('p',byP(n),'',a,false);
 const td=byP('Hồ Chí Minh').ds.find(d=>d.name.endsWith('Thủ Đức'));
 for(const n of['2','9','Thủ Đức'])add('d',td,'Quận',n,false);
-const NEWW=new Map;
-DATA.nw.forEach(([n,p],i)=>{const k=words(split(n.replace(/^Đặc khu /,''))[1]).map(t=>t.k).join(' ');(NEWW.get(k)||NEWW.set(k,[]).get(k)).push(i)});
+// Đơn vị mới, kèm danh sách nơi cũ đã nhập vào
+const NP=DATA.np.map((name,i)=>({name,i,ws:[]}));
+const NW=DATA.nw.map(([name,p],i)=>{const w={name,i,p:NP[p],from:[]};NP[p].ws.push(w);add('nw',w,...split(name));return w});
+for(const p of NP){add('np',p,...split(p.name));if(p.name.endsWith(' Huế')||!ALIAS[split(p.name)[1]])continue;for(const a of ALIAS[split(p.name)[1]])add('np',p,'',a,false)}
+for(const p of P)for(const d of p.ds)for(const w of d.ws)w.to.forEach((i,n)=>NW[i].from.push({w,land:n>=w.pop}));
+for(const n of NW)n.from.sort((a,b)=>a.land-b.land);
 
 // ---- Tìm tên đứng cuối đoạn tokens[0..end) ----
 function suffix(l,T,end,ok){
   const res=[];
   for(let n=1;n<=6&&n<=end;n++){
     const s=end-n,part=T.slice(s,end),hits=IDX[l].get(part.map(t=>t.k).join(' '));
-    if(!hits)continue;
+    if(!hits||part[0].com!==part[n-1].com)continue; // tên không vắt qua dấu phẩy
     const a=part.map(t=>t.a).join(' ');
     // Tiền tố đứng ngay trước tên
     let pre=null;
@@ -189,7 +210,7 @@ function suffix(l,T,end,ok){
       else{
         if(n===1&&/^\d+$/.test(part[0].k))continue;           // "1" trơ trọi không phải phường/quận
         if(s>0&&BLOCK.has(T[s-1].k)&&!T[s].first)continue;     // "huyện X", "đường X"
-        if(!T[s].first&&T[T.length-1].seg>0){if(l==='w'){let i=s;while(!T[i].first)i--;if(/^\d/.test(T[i].k))continue;sc-=1.5;guess=true} // "25 Trần Phú" là tên đường
+        if(!T[s].first&&T[T.length-1].seg>0){if(l==='w'||l==='nw'){let i=s;while(!T[i].first)i--;if(/^\d/.test(T[i].k))continue;sc-=1.5;guess=true} // "25 Trần Phú" là tên đường
           else sc-=.2}
       }
       res.push({item:h.item,start,sc,guess});
@@ -202,14 +223,44 @@ function lev1(a,b){ // khác nhau tối đa 1 ký tự
   let i=0;while(i<a.length&&a[i]===b[i])i++;
   return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i);
 }
-function parse(raw){
-  const T=tokenize(raw);let end=T.length;
+function tail(T){ // bỏ mã bưu chính, "Việt Nam" ở cuối
+  let end=T.length;
   for(let go=true;go&&end;){
     go=false;
     if(end>1&&/^\d{5,6}$/.test(T[end-1].k)){end--;go=true}
     if(end>1&&T[end-1].k==='nam'&&T[end-2].k==='viet'){end-=2;go=true}
     else if(end>1&&['vn','vietnam'].includes(T[end-1].k)){end--;go=true}
   }
+  return end;
+}
+const cut=(raw,T,i)=>raw.slice(0,i<T.length?T[i].s:raw.length).replace(/[\s,;|–-]+$/,'').trim();
+const near=(T,to,list)=>{ // sai tối đa 1 ký tự ở cụm ngay trước vị trí `to`
+  let i=to-1;while(i>0&&!T[i].first)i--;
+  const seg=T.slice(i,to).map(t=>t.k).join(' ');
+  const l=list.filter(w=>{
+    if(!w.name)return false;const[ty,n]=split(w.name),k=words(n).map(t=>t.k).join(' ');
+    return k.length>=5&&!/\d/.test(k)&&[k,...(PRE[ty]||[]).map(x=>x+' '+k)].some(x=>lev1(x,seg));
+  });
+  return l.length===1?{w:l[0],start:i}:null;
+};
+// Địa chỉ mới: [số nhà, đường], phường/xã, tỉnh
+function parseNew(raw){
+  const T=tokenize(raw),end=tail(T),best=new Map;let part=null;
+  const starts=[{item:null,start:end,sc:0},...suffix('np',T,end,()=>true)];
+  for(const m of suffix('p',T,end,()=>true)) // ghi phường mới kèm tên tỉnh cũ, ví dụ "Phường Thủ Dầu Một, Bình Dương"
+    if(!starts.some(s=>s.item&&s.start===m.start))starts.push({...m,item:newOf(m.item.ds[0].ws[0]),old:m.item});
+  for(const p of starts){
+    if(p.item&&(!part||p.sc>part.sc))part={p:p.item,start:p.start,sc:p.sc};
+    for(const w of suffix('nw',T,p.start,w=>!p.item||(w.p===p.item&&(!p.old||w.from.some(f=>f.w.d.p===p.old))))){
+      const sc=p.sc+w.sc,o=best.get(w.item);if(!o||sc>o.sc)best.set(w.item,{w:w.item,start:w.start,sc,guess:w.guess});
+    }
+  }
+  let L=[...best.values()].sort((a,b)=>b.sc-a.sc);
+  if(!L.length&&part&&part.start>0){const n=near(T,part.start,part.p.ws);if(n)L=[{...n,sc:part.sc,guess:true}]}
+  return{hits:L.filter(x=>x.sc>L[0].sc-.05).map(x=>({w:x.w,street:cut(raw,T,x.start),guess:!!x.guess})),part:part&&{p:part.p,street:cut(raw,T,part.start)}};
+}
+function parse(raw){
+  const T=tokenize(raw),end=tail(T);
   const best=new Map;let part=null;
   const put=(w,start,sc,guess)=>{const o=best.get(w);if(!o||sc>o.sc)best.set(w,{w,start,sc,guess})};
   const partial=(p,d,start,sc)=>{if((p||d)&&(!part||sc>part.sc))part={p:p||d.p,d,start,sc}};
@@ -231,107 +282,195 @@ function parse(raw){
         put(w.item,w.start,sc+w.sc,w.guess);
     }
   }
-  const street=i=>raw.slice(0,i<T.length?T[i].s:raw.length).replace(/[\s,;|–-]+$/,'').trim();
+  const street=i=>cut(raw,T,i);
   let L=[...best.values()].sort((a,b)=>b.sc-a.sc);
   // Đã nhận ra quận/huyện rõ hơn thì không đoán xã ở nơi khác
   if(L.length&&L[0].w.name&&part&&part.sc>=L[0].sc)L=[];
   if(!L.length&&part&&part.d&&part.start>0){
-    let i=part.start-1;while(i>0&&!T[i].first)i--;
-    const seg=T.slice(i,part.start).map(t=>t.k).join(' ');
-    const near=part.d.ws.filter(w=>{
-      if(!w.name)return false;const[ty,n]=split(w.name),k=words(n).map(t=>t.k).join(' ');
-      return k.length>=5&&!/\d/.test(k)&&[k,...PRE[ty].map(x=>x+' '+k)].some(x=>lev1(x,seg));
-    });
-    if(near.length===1)L=[{w:near[0],start:i,sc:part.sc,guess:true}];
+    const n=near(T,part.start,part.d.ws);if(n)L=[{...n,sc:part.sc,guess:true}];
   }
   // Có thể đây vốn là địa chỉ mới
-  const isNew=st=>{
-    for(let n=1;n<=6&&n<=st.start;n++){
-      const s=st.start-n,h=NEWW.get(T.slice(s,st.start).map(t=>t.k).join(' '));
-      if(h&&(T[s].first||(s>0&&['phuong','p','xa','x','khu'].includes(T[s-1].k)))&&!/^\d+$/.test(T[s].k)){
-        const i=h.find(i=>words(split(DATA.np[DATA.nw[i][1]])[1]).map(t=>t.k).join(' ')===words(split(st.item.name)[1]).map(t=>t.k).join(' '));
-        if(i!=null)return i;
-      }
-    }
-    return null;
-  };
-  let already=null;
-  for(const st of starts)if(st.item&&already==null)already=isNew(st);
+  let already=null;const n=parseNew(raw);
+  if(n.hits.length===1&&n.part&&!n.hits[0].guess)already=n.hits[0].w.i;
   if(L.length){
     const top=L.filter(x=>x.sc>L[0].sc-.05);
-    const noDistrict=!suffixHasDistrict(T,top[0]);
-    return{hits:top.map(x=>({w:x.w,street:street(x.start),guess:!!x.guess})),already:noDistrict?already:null};
+    return{hits:top.map(x=>({w:x.w,street:street(x.start),guess:!!x.guess,district:hasDistrict(T,x)})),already:hasDistrict(T,top[0])?null:already};
   }
   return{hits:[],part:part&&{p:part.p,d:part.d,street:street(part.start)},already};
 }
-function suffixHasDistrict(T,x){
+function hasDistrict(T,x){
   const k=words(split(x.w.d.name)[1]).map(t=>t.k).join(' ');
   const rest=T.slice(x.start).map(t=>t.k).join(' ');
   const own=x.w.name?words(split(x.w.name)[1]).map(t=>t.k).join(' '):'';
-  return(' '+rest.replace(own,'')+' ').includes(' '+k+' ')||x.w.d===td;
+  return(' '+rest.replace(own,'')+' ').includes(' '+k+' ')||(x.w.d===td&&/(^| )(quan|q) [29]( |$)/.test(rest));
 }
-const newName=(i,street)=>[street,DATA.nw[i][0],DATA.np[DATA.nw[i][1]]].filter(Boolean).join(', ');
+const newName=w=>w.name+', '+w.p.name;
 const oldName=w=>[w.name,w.d.name,w.d.p.name].filter(Boolean).join(', ');
+// Tra nguyên một cụm giữa hai dấu phẩy, ví dụ "P. Cống Vị"
+function named(l,s){
+  const T=words(s),out=[];
+  for(let c=0;c<=2&&c<T.length;c++){
+    const pre=T.slice(0,c).map(t=>t.k).join(' '),n=T.slice(c),ty=LEVEL[l].filter(t=>PRE[t].includes(pre));
+    if(c&&!ty.length)continue;
+    const a=n.map(t=>t.a).join(' ');
+    for(const h of IDX[l].get(n.map(t=>t.k).join(' '))||[])if(!c||!h.type||ty.includes(h.type))out.push({item:h.item,same:h.a===a||h.a==null});
+  }
+  const same=out.filter(x=>x.same);return[...new Set((same.length?same:out).map(x=>x.item))];
+}
+const newOf=w=>NW[w.to[0]].p;
+// Đọc phường/xã từ địa chỉ đầy đủ (của Google hoặc người dùng): ba cụm cuối là tên cũ, hai cụm cuối là tên mới
+function readPlace(r){
+  for(const s of[r.formatted,r.areas]){
+    const g=(s||'').split(',').map(x=>x.replace(/\b\d{5,6}\b/,'').trim()).filter(x=>x&&!/^(việt ?nam|vn)$/i.test(x)),n=g.length;
+    if(n<2)continue;
+    const np=named('np',g[n-1]),p=named('p',g[n-1]);
+    if(n>2&&words(g[n-3]).map(t=>t.k).join(' ')!==words(r.route||'').map(t=>t.k).join(' ')){
+      const ds=named('d',g[n-2]).filter(x=>p.includes(x.p)||np.includes(newOf(x.ws[0]))),w=named('w',g[n-3]).filter(x=>ds.includes(x.d));
+      if(w.length===1)return{old:w[0]};if(w.length)continue;
+    }
+    const w=named('nw',g[n-2]).filter(x=>np.includes(x.p));if(w.length===1)return{now:w[0]};
+  }
+  return{};
+}
+const dist=(a,b)=>Math.hypot(a.lat-b.lat,(a.lng-b.lng)*Math.cos(a.lat*Math.PI/180));
 </script>
 <script>
 const $=id=>document.getElementById(id);
 const opt=(sel,ph,list)=>{sel.replaceChildren(new Option(ph,''),...list.map(x=>new Option(x.name||'(Không có cấp xã)',x.i)));sel.disabled=!list.length};
 const coll=new Intl.Collator('vi',{numeric:true});
 const sorted=l=>[...l].sort((a,b)=>coll.compare(split(a.name)[1],split(b.name)[1]));
-let cur=null,chosen=null;
-const getP=()=>P[$('p').value]||null,getD=()=>{const p=getP();return p&&$('d').value!==''?p.ds[$('d').value]:null};
-function setP(p){$('p').value=p?p.i:'';opt($('d'),'Chọn quận/huyện',p?sorted(p.ds):[]);setD(null)}
+// toNew: đổi 3 cấp -> 2 cấp. opts: các kết quả có thể, chosen: số thứ tự đã chọn.
+let toNew=true,cur=null,opts=[],chosen=null,picked=false;
+const getP=()=>(toNew?P:NP)[$('p').value]||null,getD=()=>{const p=getP();return p&&$('d').value!==''?p.ds[$('d').value]:null};
+function setP(p){$('p').value=p?p.i:'';
+  if(toNew){opt($('d'),'Chọn quận/huyện',p?sorted(p.ds):[]);setD(null)}
+  else{opt($('w'),'Chọn phường/xã',p?sorted(p.ws):[]);setW(null)}}
 function setD(d){$('d').value=d?d.i:'';opt($('w'),'Chọn phường/xã',d?sorted(d.ws):[]);setW(d&&d.ws.length===1?d.ws[0]:null)}
 function setW(w){
-  $('w').value=w?w.i:'';cur=w;chosen=w&&w.pop===1?w.to[0]:null;
-  const many=!!w&&w.to.length>1;$('split').hidden=!many;
-  if(many){const one=w.pop===1;
-    $('splitT').textContent=one?'Đã chọn nơi nhận dân cư. Đổi nếu cần:':'Phường/xã này đã tách. Chọn nơi mới:';
-    $('splitH').textContent=one?'Theo nghị quyết, nơi còn lại chỉ nhận một phần đất, không nhận dân.':'Nghị quyết chia theo khu vực, không ghi số nhà. Hãy hỏi UBND phường/xã nếu chưa chắc.'}
-  $('splitopts').replaceChildren(...(many?w.to.map((i,n)=>{
-    const l=document.createElement('label'),r=document.createElement('input');
-    r.type='radio';r.name='to';r.checked=i===chosen;r.onchange=()=>{chosen=i;show()};
-    l.append(r,newName(i,'')+(n>=w.pop?' (chỉ nhận đất, không nhận dân)':n||w.pop===1||!w.hint?'':' (thường gặp)'));return l;
-  }):[]));
-  show();
+  $('w').value=w?w.i:'';cur=w;
+  setOpts(!w?[]:toNew?w.to.map((i,n)=>({w:NW[i],land:n>=w.pop,note:n>=w.pop?'chỉ nhận đất, không nhận dân':n||w.pop===1||!w.hint?'':'thường gặp'}))
+    :w.from.map(({w,land})=>({w,land,note:land?'chỉ có đất, không có dân':w.to.length>1&&w.pop>1?'chỉ một phần':''})));
 }
+const nameOf=o=>toNew?newName(o.w):oldName(o.w);
+const live=()=>opts.filter(o=>!o.land);
+function setOpts(list,quiet){
+  opts=list;picked=false;const n=live().length;
+  chosen=n===1?opts.findIndex(o=>!o.land):null;
+  const many=opts.length>1;$('split').hidden=!many;
+  if(many){
+    $('splitT').textContent=n===1?(toNew?'Đã chọn nơi nhận dân cư. Đổi nếu cần:':'Đã chọn nơi có dân cư. Đổi nếu cần:'):toNew?'Phường/xã này đã tách. Chọn nơi mới:':'Nơi này gộp từ nhiều phường/xã cũ. Chọn nơi cũ:';
+    $('splitH').textContent=n===1?'Theo nghị quyết, các nơi còn lại chỉ liên quan một phần đất, không có dân.':'Nghị quyết chia theo khu vực, không ghi số nhà. Hãy hỏi UBND phường/xã nếu chưa chắc.';
+  }
+  $('splitopts').replaceChildren(...(many?opts.map((o,i)=>{
+    const l=document.createElement('label'),r=document.createElement('input');
+    r.type='radio';r.name='to';r.checked=i===chosen;r.onchange=()=>{picked=true;stopG();gsay('');pick(i)};
+    l.append(r,nameOf(o)+(o.note?` (${o.note})`:''));return l;
+  }):[]));
+  show();if(!quiet)later();
+}
+function pick(i){chosen=i;const r=$('splitopts').querySelectorAll('input')[i];if(r)r.checked=true;show()}
 function show(){
   $('res').hidden=chosen==null;$('copy').textContent='Sao chép';
-  $('out').textContent=chosen==null?'':newName(chosen,$('street').value.trim());
+  $('out').textContent=chosen==null?'':[$('street').value.trim(),nameOf(opts[chosen])].filter(Boolean).join(', ');
 }
-function say(t,warn){$('msg').textContent=t||'';$('msg').hidden=!t;$('msg').className=warn?'warn':'hint'}
-function fill(w,street){$('street').value=street;setP(w.d.p);setD(w.d);setW(w)}
+const put=(el,t,warn)=>{el.textContent=t||'';el.hidden=!t;el.className=warn?'warn':'hint'};
+const say=(t,warn)=>put($('msg'),t,warn),gsay=(t,warn)=>put($('g'),t,warn);
+function fill(w,street){$('street').value=street;if(toNew){setP(w.d.p);setD(w.d)}else setP(w.p);setW(w)}
+const inName=w=>toNew?oldName(w):newName(w);
+const multi=w=>toNew?w.pop>1:w.from.filter(f=>!f.land).length>1;
+const more=w=>!multi(w)?'':toNew?' Phường/xã này đã tách, hãy xem các nơi mới bên dưới.':' Nơi này gộp từ nhiều phường/xã cũ, hãy xem danh sách bên dưới.';
+let askable=false; // có nên nhờ Google khi chưa nhận ra phường/xã
 function run(){
-  const raw=$('full').value;$('cands').replaceChildren();
+  const raw=$('full').value;$('cands').replaceChildren();askable=false;stopG();gsay('');
   if(!raw.trim()){say('');$('street').value='';setP(null);return}
-  const r=parse(raw),h=r.hits;
-  const al=r.already!=null?` “${DATA.nw[r.already][0]}, ${DATA.np[DATA.nw[r.already][1]]}” cũng là tên mới, nên địa chỉ này có thể đã ở dạng 2 cấp.`:'';
+  const r=toNew?parse(raw):parseNew(raw),h=r.hits;
+  const al=toNew&&r.already!=null?` “${newName(NW[r.already])}” là tên mới. Nếu địa chỉ đã ở dạng 2 cấp, hãy chọn chiều 2 cấp → 3 cấp.`
+    :!toNew&&readPlace({formatted:raw}).old?' Địa chỉ này có vẻ ở dạng 3 cấp. Nếu đúng, hãy chọn chiều 3 cấp → 2 cấp.':'';
   if(h.length===1){
     fill(h[0].w,h[0].street);
-    const amb=h[0].w.pop>1?' Phường/xã này đã tách, hãy chọn nơi mới bên dưới.':'';
-    if(h[0].guess)say('Đoán gần đúng: '+oldName(h[0].w)+'. Hãy kiểm tra lại.'+amb+al,true);
-    else say('Đã điền: '+oldName(h[0].w)+'.'+amb+al,!!(amb||al));
+    say((h[0].guess?'Đoán gần đúng: ':'Đã điền: ')+inName(h[0].w)+'.'+(h[0].guess?' Hãy kiểm tra lại.':'')+more(h[0].w)+al,!!(h[0].guess||al||more(h[0].w)));
   }else if(h.length){
-    const ps=new Set(h.map(x=>x.w.d.p)),ds=new Set(h.map(x=>x.w.d));
-    $('street').value=h[0].street;setP(ps.size===1?h[0].w.d.p:null);if(ds.size===1)setD(h[0].w.d);
-    say(`Có ${h.length} nơi trùng tên. ${h.length>12?'Hãy ghi thêm quận/huyện hoặc tỉnh.':'Chọn đúng địa chỉ cũ:'}`+al,true);
-    if(h.length<=12)$('cands').append(...h.map(x=>{const b=document.createElement('button');b.type='button';b.textContent=oldName(x.w);
-      b.onclick=()=>{fill(x.w,x.street);$('cands').replaceChildren();say('Đã điền: '+oldName(x.w)+'.'+(x.w.pop>1?' Phường/xã này đã tách, hãy chọn nơi mới bên dưới.':''),x.w.pop>1)};return b}));
-  }else if(r.part){
-    $('street').value=r.part.street;setP(r.part.p);if(r.part.d)setD(r.part.d);
-    say(`Chưa nhận ra ${r.part.d?'phường/xã':'quận/huyện và phường/xã'}. Hãy chọn trong các ô bên dưới, rồi sửa lại phần số nhà nếu cần.`+al,true);
-  }else{$('street').value=raw.trim();setP(null);say('Chưa nhận ra địa chỉ. Hãy ghi đủ phường/xã, quận/huyện, tỉnh hoặc chọn bên dưới.',true)}
+    const one=f=>new Set(h.map(x=>f(x.w))).size===1;
+    $('street').value=h[0].street;setP(one(w=>toNew?w.d.p:w.p)?(toNew?h[0].w.d.p:h[0].w.p):null);if(toNew&&one(w=>w.d))setD(h[0].w.d);
+    say(`Có ${h.length} nơi trùng tên. ${h.length>12?`Hãy ghi thêm ${toNew?'quận/huyện hoặc ':''}tỉnh.`:'Chọn đúng địa chỉ:'}`+al,true);
+    if(h.length<=12)$('cands').append(...h.map(x=>{const b=document.createElement('button');b.type='button';b.textContent=inName(x.w);
+      b.onclick=()=>{$('cands').replaceChildren();fill(x.w,x.street);say('Đã điền: '+inName(x.w)+'.'+more(x.w),!!more(x.w))};return b}));
+  }else{
+    const o=!toNew&&parse(raw).hits;
+    $('street').value=r.part?r.part.street:raw.split(',')[0].trim();
+    const hasD=!!(r.part&&r.part.d);askable=(!al||hasD)&&!(o&&o.length);
+    setP(r.part?r.part.p:null);if(r.part&&r.part.d)setD(r.part.d);
+    say(al&&!hasD?al.trim():o&&o.length?'Địa chỉ này có vẻ ở dạng 3 cấp. Hãy chọn chiều 3 cấp → 2 cấp.'
+      :r.part?`Chưa nhận ra ${r.part.d||!toNew?'phường/xã':'quận/huyện và phường/xã'}. Hãy chọn trong các ô bên dưới, rồi sửa lại phần số nhà nếu cần.`+al
+      :`Chưa nhận ra địa chỉ. Hãy ghi đủ phường/xã, ${toNew?'quận/huyện, ':''}tỉnh hoặc chọn bên dưới.`,true);
+  }
+}
+
+// ---- Google Maps: chỉ hỏi khi bảng nghị quyết còn nhiều khả năng, hoặc chưa nhận ra phường/xã
+let gOn=false,tok=0,gTimer;
+const stopG=()=>{clearTimeout(gTimer);tok++};
+function later(){stopG();gsay('');if(gOn&&$('useG').checked&&!picked&&$('street').value.trim().length>2&&(live().length>1||askable&&!opts.length))gTimer=setTimeout(ask,900)}
+async function call(body){
+  const r=await fetch('api/geocode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok)throw Error(j.error);return j;
+}
+async function ask(){
+  const t=++tok,list=live(),street=$('street').value.trim(),known=list.length>1,was=cur;
+  gsay('Đang hỏi Google Maps…');
+  try{
+    const r=await call({address:known?street+', '+inName(was):$('full').value.trim().slice(0,300)});if(t!==tok)return;
+    if(!r.found||r.precision==='APPROXIMATE')return gsay('Google Maps chưa tìm thấy đúng số nhà hoặc đường này. Hãy tự chọn.',true);
+    const g=readPlace(r),sure=!r.partial&&/^(ROOFTOP|RANGE_INTERPOLATED)$/.test(r.precision);
+    const tell=o=>gsay(sure?`Google Maps định vị địa chỉ này ở ${o}.`:`Google Maps chỉ định vị gần đúng, ở ${o}. Hãy kiểm tra lại.`,!sure);
+    if(!known){ // chưa nhận ra phường/xã: dùng nơi Google tìm thấy
+      if(toNew?g.old:g.now){const w=g.old||g.now;askable=false;fill(w,street);return say(`Đã điền theo Google Maps: ${inName(w)}. Hãy kiểm tra lại.`+more(w),true)}
+      const w=g.now||g.old;if(!w)return gsay('Google Maps chưa xác định được phường/xã. Hãy tự chọn.',true);
+      setOpts([{w}],true);say('');return tell(nameOf({w}));
+    }
+    if(toNew){
+      const w=g.now||(g.old&&g.old!==was&&g.old.pop===1?NW[g.old.to[0]]:null);
+      if(!w)return gsay('Google Maps chưa cho biết phường/xã mới của địa chỉ này. Hãy tự chọn.',true);
+      const i=opts.findIndex(o=>o.w===w);
+      if(i<0)return gsay(`Google Maps định vị ở ${newName(w)}, không khớp nghị quyết về ${was.name}. Hãy kiểm tra lại địa chỉ.`,true);
+      pick(i);return tell(newName(w));
+    }
+    if(g.old){const i=opts.findIndex(o=>o.w===g.old);if(i>=0){pick(i);return tell(oldName(g.old))}}
+    if(g.now&&g.now!==was)return gsay(`Google Maps định vị ở ${newName(g.now)}, khác phường/xã đã nhập. Hãy kiểm tra lại địa chỉ.`,true);
+    // Google không còn trả tên cũ: so khoảng cách tới từng phường/xã cũ
+    if(list.length>16)return gsay('Có quá nhiều phường/xã cũ để ước lượng. Hãy tự chọn.',true);
+    const at=await Promise.all(list.map(o=>call({ward:oldName(o.w)})));if(t!==tok)return;
+    const d=list.map((o,i)=>({o,at:at[i],d:at[i].found?dist(r,at[i]):NaN})).sort((a,b)=>a.d-b.d);
+    if(d.some(x=>isNaN(x.d))||new Set(d.map(x=>x.at.lat+','+x.at.lng)).size<d.length)return gsay('Google Maps không còn nhận ra đủ các phường/xã cũ để so sánh. Hãy tự chọn.',true);
+    if(d[0].d>.6*d[1].d)return gsay(`Theo Google Maps, địa chỉ nằm giữa ${d[0].o.w.name} và ${d[1].o.w.name}. Hãy tự chọn.`,true);
+    pick(opts.indexOf(d[0].o));gsay(`Ước lượng theo khoảng cách trên Google Maps: gần ${d[0].o.w.name} nhất. Hãy kiểm tra lại.`,true);
+  }catch(e){
+    if(t===tok)gsay(/limit|quota/.test(e.message)?'Đã hết lượt tra Google Maps lúc này. Hãy tự chọn.':'Chưa kết nối được Google Maps. Hãy tự chọn.',true);
+  }
+}
+function priv(){const on=gOn&&$('useG').checked;$('privOn').hidden=!on;$('privOff').hidden=on;$('useGL').hidden=!gOn}
+$("useG").onchange=()=>{priv();if($("useG").checked)later();else{stopG();gsay("")}};
+if(location.protocol!=='file:')fetch('api/config').then(r=>r.json()).then(c=>{gOn=!!c.google;priv();later()}).catch(()=>{});
+
+function setDir(v){
+  const text=$('out').textContent;toNew=v;
+  $('fullL').textContent=v?'Dán địa chỉ cũ':'Dán địa chỉ mới';
+  $('full').placeholder=v?'12 Phan Kế Bính, P. Cống Vị, Q. Ba Đình, Hà Nội':'12 Phan Kế Bính, P. Ngọc Hà, Hà Nội';
+  $('pL').textContent=v?'Tỉnh/thành cũ':'Tỉnh/thành mới';$('wL').textContent=v?'Phường/xã cũ':'Phường/xã mới';
+  $('resL').textContent=v?'Địa chỉ mới (2 cấp)':'Địa chỉ cũ (3 cấp)';
+  $('dBox').hidden=!v;$('dBox').parentNode.classList.toggle('two',!v);
+  opt($('p'),'Chọn tỉnh/thành',sorted(v?P:NP));$('d').value='';
+  $('full').value=text;run(); // kết quả vừa có trở thành địa chỉ để đổi ngược lại
 }
 let timer;
-$('full').oninput=()=>{clearTimeout(timer);if($('auto').checked)timer=setTimeout(run,250)};
+$('full').oninput=()=>{clearTimeout(timer);stopG();if($('auto').checked)timer=setTimeout(run,250)};
 $('auto').onchange=()=>{clearTimeout(timer);$('go').hidden=$('auto').checked;if($('auto').checked&&$('full').value.trim())run()};
 $('go').onclick=run;
 $('clear').onclick=()=>{clearTimeout(timer);$('full').value='';run();$('full').focus()};
-const manual=()=>{clearTimeout(timer);$('cands').replaceChildren();say('')};
+const manual=()=>{clearTimeout(timer);askable=false;$('cands').replaceChildren();say('')};
 $('p').onchange=()=>{manual();setP(getP())};
 $('d').onchange=()=>{manual();setD(getD())};
-$('w').onchange=()=>{manual();const d=getD();setW($('w').value===''?null:d.ws[$('w').value])};
-$('street').oninput=show;
+$('w').onchange=()=>{manual();const v=$('w').value;setW(v===''?null:toNew?getD().ws[v]:NW[v])};
+$('street').oninput=()=>{show();later()};
 $('copy').onclick=async()=>{
   const t=$('out').textContent;let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch{
@@ -339,7 +478,9 @@ $('copy').onclick=async()=>{
   }
   $('copy').textContent=ok?'Đã sao chép':'Hãy bôi đen để chép';setTimeout(()=>$('copy').textContent='Sao chép',1800);
 };
-opt($('p'),'Chọn tỉnh/thành',sorted(P));$('go').hidden=$('auto').checked;setP(null);if($('full').value.trim()&&$('auto').checked)run();
+for(const r of document.querySelectorAll('[name=dir]'))r.onchange=()=>{clearTimeout(timer);setDir(r.value==='new')};
+$('go').hidden=$('auto').checked;
+{const keep=$('full').value;setDir(document.querySelector('[name=dir]:checked').value==='new');if(keep.trim()){$('full').value=keep;if($('auto').checked)run()}}
 </script>
 </body>
 </html>

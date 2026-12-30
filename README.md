@@ -1,12 +1,25 @@
-# Chuyển đổi địa chỉ 3 cấp sang 2 cấp
+# Đổi địa chỉ 3 cấp và 2 cấp
 
-Trang web một file (`index.html`), chạy hoàn toàn trên trình duyệt. Địa chỉ người dùng nhập không gửi đi đâu.
+Trang web đổi qua lại giữa địa chỉ cũ (tỉnh, huyện, xã, trước 01/07/2025) và địa chỉ mới (tỉnh, phường/xã).
 
-## Chức năng
+- `index.html`: toàn bộ giao diện, dữ liệu và phần đổi địa chỉ. Mở riêng file này vẫn dùng được khi không có mạng (không có Google Maps).
+- `server.js`: phục vụ trang ở cổng 80 và gọi Google Geocoding API, để khóa API không lộ ra trình duyệt. Không cần thư viện ngoài.
 
-- Dán địa chỉ cũ, trang tự tách và điền các ô (hiểu viết tắt, không dấu, không dấu phẩy).
-- Chọn tay Tỉnh → Huyện → Xã cũ.
-- Phường/xã bị tách: hiện các nơi mới để chọn, ghi rõ nơi chỉ nhận đất mà không nhận dân.
+## Cách đổi
+
+1. Bảng theo nghị quyết cho biết các kết quả hợp lệ. Nếu chỉ có một thì dùng luôn, không gọi Google.
+2. Nếu có nhiều kết quả, hoặc chưa nhận ra phường/xã, trang nhờ Google Maps định vị số nhà để chọn.
+3. Từ 2/2026 Google bỏ cấp quận/huyện, nên chiều 2 cấp sang 3 cấp có thể chỉ là ước lượng theo khoảng cách. Trang luôn ghi rõ và cho đổi lại.
+
+## Biến môi trường
+
+| Tên | Bắt buộc | Ý nghĩa |
+| --- | --- | --- |
+| `GOOGLE_MAPS_API_KEY` | Không | Khóa có bật Geocoding API. Không có thì trang chỉ dùng bảng nghị quyết. |
+| `GOOGLE_DAILY_LIMIT` | Không | Số lượt gọi Google tối đa mỗi ngày (UTC), mặc định 300. Đếm lại từ đầu khi khởi động lại. |
+| `GOOGLE_PER_MINUTE` | Không | Số lượt tối đa mỗi phút cho mỗi IP, mặc định 40. |
+
+Không đưa khóa vào repo. Nên giới hạn khóa theo IP máy chủ và chỉ cho Geocoding API.
 
 ## Dữ liệu
 
@@ -23,7 +36,3 @@ Kiểm tra lần cuối: 30/12/2026.
   - Đồng Nai, Quảng Ninh, Bắc Ninh là thành phố trực thuộc Trung ương.
 
 Đây là công cụ tham khảo, không thay thế văn bản chính thức.
-
-## Triển khai
-
-`Dockerfile` phục vụ trang bằng nginx ở cổng 80.
